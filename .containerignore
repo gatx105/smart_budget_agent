@@ -1,0 +1,8 @@
+.git
+.env
+**/__pycache__
+**/*.py[cod]
+database/*.db
+tests
+evaluation
+README.md

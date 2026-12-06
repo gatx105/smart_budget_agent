@@ -1,30 +1,50 @@
-"""Tests for the OpenAI-compatible LLM client configuration."""
+"""Tests for the local Ollama-compatible LLM client configuration."""
 
+import os
 import unittest
+from unittest.mock import patch
 
-from agent.llm_client import OpenAICompatibleClient
+from agent.llm_client import (
+    DEFAULT_BASE_URL,
+    DEFAULT_MODEL,
+    LOCAL_OLLAMA_API_KEY,
+    OpenAICompatibleClient,
+)
 
 
 class LLMClientTests(unittest.TestCase):
-    def test_gpt_6_luna_is_the_default_model(self) -> None:
-        client = OpenAICompatibleClient(api_key="test-key")
+    def test_ollama_local_model_is_the_default(self) -> None:
+        with patch.dict(
+            os.environ,
+            {"LLM_BASE_URL": "", "LLM_MODEL": "", "LLM_API_KEY": ""},
+        ):
+            client = OpenAICompatibleClient()
 
-        self.assertEqual(client.model, "gpt-6-luna")
+        self.assertEqual(client.model, DEFAULT_MODEL)
+        self.assertEqual(client.base_url, DEFAULT_BASE_URL)
+        self.assertEqual(client.api_key, LOCAL_OLLAMA_API_KEY)
 
-    def test_gpt_6_luna_payload_disables_reasoning(self) -> None:
-        client = OpenAICompatibleClient(api_key="test-key", model="gpt-6-luna")
-
-        payload = client.build_payload([], [])
-
-        self.assertEqual(payload["model"], "gpt-6-luna")
-        self.assertEqual(payload["reasoning_effort"], "none")
-
-    def test_other_model_payload_has_no_reasoning_effort(self) -> None:
+    def test_payload_uses_non_streaming_tool_call_request(self) -> None:
         client = OpenAICompatibleClient(
-            api_key="test-key",
-            model="gpt-5.4-nano",
+            api_key="ollama",
+            base_url="http://localhost:11434/v1",
+            model="qwen3:8b",
         )
 
         payload = client.build_payload([], [])
 
-        self.assertNotIn("reasoning_effort", payload)
+        self.assertEqual(payload["model"], "qwen3:8b")
+        self.assertEqual(payload["stream"], False)
+        self.assertEqual(payload["tool_choice"], "auto")
+        self.assertEqual(payload["temperature"], 0)
+
+    def test_environment_configuration_can_override_local_defaults(self) -> None:
+        client = OpenAICompatibleClient(
+            api_key="custom-key",
+            base_url="http://127.0.0.1:1234/v1/",
+            model="custom-model",
+        )
+
+        self.assertEqual(client.api_key, "custom-key")
+        self.assertEqual(client.base_url, "http://127.0.0.1:1234/v1")
+        self.assertEqual(client.model, "custom-model")

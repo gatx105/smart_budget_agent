@@ -1,0 +1,91 @@
+[
+  {
+    "input": "今天午餐花了 120 元",
+    "expected": [
+      {"item": "午餐", "amount": 120, "category": "餐飲", "expense_date": "{today}"}
+    ]
+  },
+  {
+    "input": "2026年3月12日買咖啡 75 元",
+    "expected": [
+      {"item": "咖啡", "amount": 75, "category": "餐飲", "expense_date": "2026-03-12"}
+    ]
+  },
+  {
+    "input": "昨天搭捷運花了 25 元",
+    "expected": [
+      {"item": "搭捷運", "amount": 25, "category": "交通", "expense_date": "{yesterday}"}
+    ]
+  },
+  {
+    "input": "剛剛跟同事吃飯花了一千五",
+    "expected": [
+      {"item": "吃飯", "amount": 1500, "category": "餐飲", "expense_date": "{today}"}
+    ]
+  },
+  {
+    "input": "今天早上買拿鐵 65，搭捷運 25，中午吃義大利麵 280，買書 400",
+    "expected": [
+      {"item": "拿鐵", "amount": 65, "category": "餐飲", "expense_date": "{today}"},
+      {"item": "捷運", "amount": 25, "category": "交通", "expense_date": "{today}"},
+      {"item": "義大利麵", "amount": 280, "category": "餐飲", "expense_date": "{today}"},
+      {"item": "書", "amount": 400, "category": "購物", "expense_date": "{today}"}
+    ]
+  },
+  {
+    "input": "2026-03-05 外送晚餐 320 元",
+    "expected": [
+      {"item": "外送晚餐", "amount": 320, "category": "餐飲", "expense_date": "2026-03-05"}
+    ]
+  },
+  {
+    "input": "今天買生活用品，刷卡 1,200 元",
+    "expected": [
+      {"item": "生活用品", "amount": 1200, "category": "日用品", "expense_date": "{today}"}
+    ]
+  },
+  {
+    "input": "上週五看電影花了 350 元",
+    "expected": [
+      {"item": "電影", "amount": 350, "category": "娛樂", "expense_date": "{last_friday}"}
+    ]
+  },
+  {
+    "input": "今天的計程車 250 元和咖啡 60 元",
+    "expected": [
+      {"item": "計程車", "amount": 250, "category": "交通", "expense_date": "{today}"},
+      {"item": "咖啡", "amount": 60, "category": "餐飲", "expense_date": "{today}"}
+    ]
+  },
+  {
+    "input": "今天買了三本書總共 750 元",
+    "expected": [
+      {"item": "書籍", "amount": 750, "category": "購物", "expense_date": "{today}"}
+    ]
+  },
+  {
+    "input": "今天花了 0 元買午餐",
+    "expected": []
+  },
+  {
+    "input": "我今天買了一些東西",
+    "expected": []
+  },
+  {
+    "input": "今天午餐花了多少你猜猜看",
+    "expected": []
+  },
+  {
+    "input": "昨天買藥 180 元",
+    "expected": [
+      {"item": "藥", "amount": 180, "category": "醫療", "expense_date": "{yesterday}"}
+    ]
+  },
+  {
+    "input": "早餐豆漿 35 元、午餐便當 110 元",
+    "expected": [
+      {"item": "早餐豆漿", "amount": 35, "category": "餐飲", "expense_date": "{today}"},
+      {"item": "午餐便當", "amount": 110, "category": "餐飲", "expense_date": "{today}"}
+    ]
+  }
+]

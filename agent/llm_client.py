@@ -10,26 +10,30 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+DEFAULT_BASE_URL = "http://localhost:11434/v1"
+DEFAULT_MODEL = "qwen3:8b"
+LOCAL_OLLAMA_API_KEY = "ollama"
+
 
 class LLMClientError(RuntimeError):
     """Raised when the model cannot be called or returns an invalid response."""
 
 
 class OpenAICompatibleClient:
-    """Call a provider exposing the OpenAI chat-completions HTTP contract."""
+    """Call Ollama's local server through its OpenAI-compatible endpoint."""
 
     def __init__(
         self,
         api_key: str | None = None,
         base_url: str | None = None,
         model: str | None = None,
-        timeout: float = 30.0,
+        timeout: float = 120.0,
     ) -> None:
-        self.api_key = api_key or os.getenv("OPENAI_API_KEY")
+        self.api_key = api_key or os.getenv("LLM_API_KEY") or LOCAL_OLLAMA_API_KEY
         self.base_url = (
-            base_url or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1"
+            base_url or os.getenv("LLM_BASE_URL") or DEFAULT_BASE_URL
         ).rstrip("/")
-        self.model = model or os.getenv("OPENAI_MODEL") or "gpt-6-luna"
+        self.model = model or os.getenv("LLM_MODEL") or DEFAULT_MODEL
         self.timeout = timeout
 
     def create_chat_completion(
@@ -38,14 +42,8 @@ class OpenAICompatibleClient:
         tools: list[dict[str, object]],
     ) -> Mapping[str, object]:
         """Send one tool-capable chat completion request."""
-        if not self.api_key:
-            raise LLMClientError(
-                "OPENAI_API_KEY is not configured. Set it before starting the agent."
-            )
         if not self.model:
-            raise LLMClientError(
-                "OPENAI_MODEL is not configured. Set it before starting the agent."
-            )
+            raise LLMClientError("LLM_MODEL is not configured.")
 
         payload = self.build_payload(messages, tools)
         request = Request(
@@ -88,7 +86,7 @@ class OpenAICompatibleClient:
             "messages": messages,
             "tools": tools,
             "tool_choice": "auto",
+            "stream": False,
+            "temperature": 0,
         }
-        if self.model == "gpt-6-luna":
-            payload["reasoning_effort"] = "none"
         return payload
